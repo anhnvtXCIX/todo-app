@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Todo App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -11,70 +14,233 @@
       padding: 0;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f0f2f5;
-      display: flex;
-      justify-content: center;
-      padding: 48px 16px;
-      min-height: 100vh;
+    /* ── Animations ── */
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+        transform: scale(1);
+        max-height: 80px;
+        margin-bottom: 0;
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.95);
+        max-height: 0;
+        margin-bottom: -10px;
+      }
+    }
+
+    @keyframes checkPop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes progressGrow {
+      from { width: 0; }
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    /* ── Base ── */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 56px 16px 80px;
+      min-height: 100vh;
+      transition: background 0.4s;
+    }
+
+    /* ── Container ── */
     .container {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-      padding: 32px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow:
+        0 8px 32px rgba(102, 126, 234, 0.25),
+        0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 36px 32px 28px;
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       height: fit-content;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    /* ── Header ── */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .header-row h1 {
+      margin-bottom: 0;
     }
 
     h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #1a1a2e;
+      font-size: 1.85rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .theme-toggle {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.15rem;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      background: #e2e8f0;
+      transform: rotate(20deg) scale(1.1);
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
       margin-bottom: 24px;
     }
 
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .progress-count {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Input row ── */
     .input-row {
       display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 20px;
     }
 
     #todo-input {
       flex: 1;
-      padding: 10px 14px;
+      padding: 12px 16px;
       border: 2px solid #e2e8f0;
-      border-radius: 8px;
+      border-radius: 12px;
+      font-family: inherit;
       font-size: 0.95rem;
-      color: #1a1a2e;
+      color: #1e293b;
+      background: #f8fafc;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+
+    #todo-input::placeholder {
+      color: #cbd5e1;
     }
 
     #todo-input:focus {
-      border-color: #6366f1;
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
     }
 
     #add-btn {
-      padding: 10px 18px;
-      background: #6366f1;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 12px;
+      font-family: inherit;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
       white-space: nowrap;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #add-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      background-size: 200% 100%;
+      opacity: 0;
+      transition: opacity 0.2s;
     }
 
     #add-btn:hover {
-      background: #4f46e5;
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.5);
     }
 
+    #add-btn:hover::before {
+      opacity: 1;
+      animation: shimmer 0.8s linear;
+    }
+
+    #add-btn:active {
+      transform: translateY(0) scale(0.97);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    /* ── Todo list ── */
     #todo-list {
       list-style: none;
       display: flex;
@@ -82,77 +248,209 @@
       gap: 10px;
     }
 
+    /* ── Todo item ── */
     .todo-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      transition: background 0.15s;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+      animation: slideIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
 
     .todo-item:hover {
       background: #f1f5f9;
+      border-color: #c7d2fe;
+      box-shadow: 0 2px 12px rgba(102, 126, 234, 0.1);
+      transform: translateY(-1px);
     }
 
+    .todo-item.removing {
+      animation: fadeOut 0.28s ease forwards;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* ── Custom checkbox ── */
     .todo-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #6366f1;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
       cursor: pointer;
       flex-shrink: 0;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
     }
 
+    .todo-item input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 70%;
+    }
+
+    .todo-item input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-color: transparent;
+      animation: checkPop 0.3s ease;
+    }
+
+    .todo-item input[type="checkbox"]:checked::after {
+      opacity: 1;
+    }
+
+    /* ── Todo text ── */
     .todo-text {
       flex: 1;
       font-size: 0.95rem;
-      color: #1a1a2e;
+      font-weight: 500;
+      color: #1e293b;
       word-break: break-word;
+      line-height: 1.45;
+      transition: color 0.2s;
     }
 
     .todo-item.completed .todo-text {
       text-decoration: line-through;
       color: #94a3b8;
+      font-weight: 400;
     }
 
+    /* ── Delete button ── */
     .delete-btn {
       background: none;
       border: none;
       cursor: pointer;
       color: #cbd5e1;
-      font-size: 1.1rem;
+      font-size: 0.85rem;
       line-height: 1;
-      padding: 2px 4px;
-      border-radius: 4px;
-      transition: color 0.2s;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s, transform 0.15s;
       flex-shrink: 0;
     }
 
     .delete-btn:hover {
       color: #ef4444;
+      background: #fee2e2;
+      transform: scale(1.15);
     }
 
+    .delete-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* ── Empty state ── */
     .empty-state {
       text-align: center;
-      color: #94a3b8;
-      font-size: 0.9rem;
-      padding: 24px 0;
+      padding: 32px 0 16px;
     }
 
-    /* Dark theme */
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .empty-text {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* ── Footer stats ── */
+    .footer-stats {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1.5px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stats-text {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+
+    .clear-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      font-family: inherit;
+    }
+
+    .clear-btn:hover {
+      color: #ef4444;
+      background: #fee2e2;
+    }
+
+    /* ── Dark theme ── */
     body.dark {
-      background: #0f172a;
+      background: linear-gradient(135deg, #1a1040 0%, #0f172a 100%);
     }
 
     body.dark .container {
-      background: #1e293b;
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      background: rgba(30, 41, 59, 0.97);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        0 2px 8px rgba(0, 0, 0, 0.3);
     }
 
     body.dark h1 {
-      color: #f1f5f9;
+      background: linear-gradient(135deg, #818cf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    body.dark .theme-toggle {
+      background: #334155;
+    }
+
+    body.dark .theme-toggle:hover {
+      background: #475569;
+    }
+
+    body.dark .progress-label {
+      color: #64748b;
+    }
+
+    body.dark .progress-count {
+      color: #818cf8;
+    }
+
+    body.dark .progress-bar-bg {
+      background: #1e293b;
+    }
+
+    body.dark .progress-bar-fill {
+      background: linear-gradient(90deg, #818cf8, #a78bfa);
     }
 
     body.dark #todo-input {
@@ -161,21 +459,46 @@
       color: #f1f5f9;
     }
 
+    body.dark #todo-input::placeholder {
+      color: #475569;
+    }
+
     body.dark #todo-input:focus {
       border-color: #818cf8;
+      background: #1e293b;
+      box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.15);
+    }
+
+    body.dark #add-btn {
+      background: linear-gradient(135deg, #818cf8, #a78bfa);
+      box-shadow: 0 4px 12px rgba(129, 140, 248, 0.35);
+    }
+
+    body.dark #add-btn:hover {
+      box-shadow: 0 6px 18px rgba(129, 140, 248, 0.5);
     }
 
     body.dark .todo-item {
       background: #0f172a;
-      border-color: #334155;
+      border-color: #1e293b;
     }
 
     body.dark .todo-item:hover {
       background: #1e293b;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 12px rgba(129, 140, 248, 0.12);
+    }
+
+    body.dark .todo-item input[type="checkbox"] {
+      border-color: #475569;
+    }
+
+    body.dark .todo-item input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, #818cf8, #a78bfa);
     }
 
     body.dark .todo-text {
-      color: #f1f5f9;
+      color: #e2e8f0;
     }
 
     body.dark .todo-item.completed .todo-text {
@@ -188,64 +511,70 @@
 
     body.dark .delete-btn:hover {
       color: #f87171;
+      background: rgba(248, 113, 113, 0.12);
     }
 
-    /* Theme toggle button */
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
+    body.dark .footer-stats {
+      border-top-color: #1e293b;
     }
 
-    .header-row h1 {
-      margin-bottom: 0;
+    body.dark .stats-text {
+      color: #475569;
     }
 
-    .theme-toggle {
-      background: none;
-      border: 2px solid #e2e8f0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1.2rem;
-      padding: 6px 10px;
-      line-height: 1;
-      transition: border-color 0.2s, background 0.2s;
-      color: inherit;
+    body.dark .clear-btn {
+      color: #475569;
     }
 
-    .theme-toggle:hover {
-      border-color: #6366f1;
+    body.dark .clear-btn:hover {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.12);
     }
 
-    body.dark .theme-toggle {
-      border-color: #334155;
-    }
-
-    body.dark .theme-toggle:hover {
-      border-color: #818cf8;
+    body.dark .empty-text {
+      color: #475569;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header-row">
-      <h1>Todo App</h1>
+      <h1>My Todos</h1>
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light theme">🌙</button>
     </div>
+
+    <div class="progress-wrap" id="progress-wrap" style="display:none">
+      <div class="progress-meta">
+        <span class="progress-label">Progress</span>
+        <span class="progress-count" id="progress-count">0 / 0</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
     <div class="input-row">
       <input
         type="text"
         id="todo-input"
-        placeholder="Add a new todo..."
+        placeholder="What needs to be done?"
         maxlength="200"
         autocomplete="off"
       />
-      <button id="add-btn">Add</button>
+      <button id="add-btn">+ Add</button>
     </div>
+
     <ul id="todo-list">
-      <li class="empty-state" id="empty-msg">No todos yet. Add one above!</li>
+      <li class="empty-state" id="empty-msg">
+        <span class="empty-icon">✅</span>
+        <span class="empty-text">No todos yet. Add one above!</span>
+      </li>
     </ul>
+
+    <div class="footer-stats" id="footer-stats" style="display:none">
+      <span class="stats-text" id="stats-text"></span>
+      <button class="clear-btn" id="clear-btn">Clear completed</button>
+    </div>
   </div>
 
   <script>
@@ -254,8 +583,14 @@
     const list = document.getElementById('todo-list');
     const emptyMsg = document.getElementById('empty-msg');
     const themeToggle = document.getElementById('theme-toggle');
+    const progressWrap = document.getElementById('progress-wrap');
+    const progressFill = document.getElementById('progress-fill');
+    const progressCount = document.getElementById('progress-count');
+    const footerStats = document.getElementById('footer-stats');
+    const statsText = document.getElementById('stats-text');
+    const clearBtn = document.getElementById('clear-btn');
 
-    // Theme persistence
+    // ── Theme persistence ──
     const savedTheme = localStorage.getItem('theme') || 'light';
     if (savedTheme === 'dark') {
       document.body.classList.add('dark');
@@ -268,11 +603,33 @@
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
 
-    function updateEmptyState() {
-      const hasTodos = list.querySelectorAll('.todo-item').length > 0;
-      emptyMsg.style.display = hasTodos ? 'none' : 'block';
+    // ── Helpers ──
+    function getTodoItems() {
+      return Array.from(list.querySelectorAll('.todo-item'));
     }
 
+    function updateUI() {
+      const items = getTodoItems();
+      const total = items.length;
+      const done = items.filter(el => el.classList.contains('completed')).length;
+      const hasTodos = total > 0;
+
+      emptyMsg.style.display = hasTodos ? 'none' : 'block';
+      progressWrap.style.display = hasTodos ? 'block' : 'none';
+      footerStats.style.display = hasTodos ? 'flex' : 'none';
+
+      if (hasTodos) {
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressFill.style.width = pct + '%';
+        progressCount.textContent = done + ' / ' + total;
+        const remaining = total - done;
+        statsText.textContent = remaining === 0
+          ? '🎉 All done!'
+          : remaining + ' task' + (remaining !== 1 ? 's' : '') + ' remaining';
+      }
+    }
+
+    // ── Add todo ──
     function addTodo() {
       const text = input.value.trim();
       if (!text) return;
@@ -285,6 +642,7 @@
       checkbox.setAttribute('aria-label', 'Mark todo as complete');
       checkbox.addEventListener('change', () => {
         li.classList.toggle('completed', checkbox.checked);
+        updateUI();
       });
 
       const span = document.createElement('span');
@@ -293,12 +651,9 @@
 
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'delete-btn';
-      deleteBtn.textContent = '✕';
+      deleteBtn.innerHTML = '&#x2715;';
       deleteBtn.setAttribute('aria-label', 'Delete todo');
-      deleteBtn.addEventListener('click', () => {
-        li.remove();
-        updateEmptyState();
-      });
+      deleteBtn.addEventListener('click', () => removeTodo(li, updateUI));
 
       li.appendChild(checkbox);
       li.appendChild(span);
@@ -307,8 +662,34 @@
 
       input.value = '';
       input.focus();
-      updateEmptyState();
+      updateUI();
     }
+
+    // ── Remove todo with animation ──
+    function removeTodo(li, onDone) {
+      li.classList.add('removing');
+      const ANIM_MS = 300;
+      const timer = setTimeout(() => {
+        li.remove();
+        if (onDone) onDone();
+      }, ANIM_MS);
+      li.addEventListener('animationend', () => {
+        clearTimeout(timer);
+        li.remove();
+        if (onDone) onDone();
+      }, { once: true });
+    }
+
+    // ── Clear completed (batch, single updateUI after all done) ──
+    clearBtn.addEventListener('click', () => {
+      const completed = getTodoItems().filter(el => el.classList.contains('completed'));
+      if (!completed.length) return;
+      let remaining = completed.length;
+      completed.forEach(el => removeTodo(el, () => {
+        remaining--;
+        if (remaining === 0) updateUI();
+      }));
+    });
 
     addBtn.addEventListener('click', addTodo);
 
@@ -316,7 +697,7 @@
       if (e.key === 'Enter') addTodo();
     });
 
-    updateEmptyState();
+    updateUI();
   </script>
 </body>
 </html>
